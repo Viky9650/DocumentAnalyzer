@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Document Analyzer — Windows Developer Setup Guide</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    line-height: 1.6;
+  }
+
+  /* ── Sidebar ── */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background: #0f172a;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0 40px;
+  }
+  .sidebar-brand {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid #1e293b;
+    margin-bottom: 16px;
+  }
+  .sidebar-brand h2 { font-size: 0.9rem; font-weight: 800; color: #38bdf8; letter-spacing: -0.01em; }
+  .sidebar-brand p  { font-size: 0.68rem; color: #475569; margin-top: 2px; }
+
+  .sidebar-section { padding: 6px 20px 2px; font-size: 0.62rem; font-weight: 800; color: #334155; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 10px; }
+
+  .sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 20px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #64748b;
+    text-decoration: none;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+  .sidebar a:hover { color: #e2e8f0; background: #1e293b; border-left-color: #38bdf8; }
+  .sidebar a.active { color: #38bdf8; background: #1e3a5f22; border-left-color: #38bdf8; }
+  .sidebar a .num {
+    width: 20px; height: 20px;
+    background: #1e293b;
+    border-radius: 50%;
+    font-size: 0.62rem;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    color: #475569;
+    flex-shrink: 0;
+  }
+  .sidebar a:hover .num, .sidebar a.active .num { background: #1e3a5f; color: #38bdf8; }
+
+  /* ── Main ── */
+  .main { flex: 1; padding: 40px 48px 80px; max-width: 900px; }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #1e40af 0%, #0891b2 50%, #059669 100%);
+    border-radius: 20px;
+    padding: 36px 36px 32px;
+    margin-bottom: 40px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '🪟';
+    position: absolute;
+    right: 30px; top: 24px;
+    font-size: 4rem;
+    opacity: 0.15;
+  }
+  .hero h1 { font-size: 1.7rem; font-weight: 900; margin-bottom: 6px; letter-spacing: -0.02em; }
+  .hero p  { font-size: 0.9rem; opacity: 0.85; max-width: 520px; line-height: 1.5; }
+  .hero-tags { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .hero-tag {
+    padding: 4px 12px;
+    border-radius: 14px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  /* Step sections */
+  .step-section {
+    background: white;
+    border-radius: 16px;
+    padding: 32px 36px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1.5px solid #e2e8f0;
+    scroll-margin-top: 20px;
+  }
+
+  .step-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 18px;
+    border-bottom: 1.5px solid #f1f5f9;
+  }
+  .step-num {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .sn-blue   { background: #dbeafe; color: #1d4ed8; }
+  .sn-teal   { background: #d1fae5; color: #065f46; }
+  .sn-purple { background: #ede9fe; color: #5b21b6; }
+  .sn-orange { background: #ffedd5; color: #9a3412; }
+  .sn-green  { background: #dcfce7; color: #14532d; }
+  .sn-amber  { background: #fef9c3; color: #713f12; }
+  .sn-rose   { background: #ffe4e6; color: #9f1239; }
+  .sn-sky    { background: #e0f2fe; color: #0c4a6e; }
+  .sn-indigo { background: #e0e7ff; color: #3730a3; }
+  .sn-gray   { background: #f1f5f9; color: #334155; }
+
+  .step-title-block h2 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+  .step-title-block .step-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: #94a3b8;
+    margin-bottom: 3px;
+  }
+
+  /* Content */
+  .step-body p { font-size: 0.88rem; color: #334155; margin-bottom: 14px; line-height: 1.7; }
+  .step-body p:last-child { margin-bottom: 0; }
+
+  h3 {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 18px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* Code blocks */
+  .code-block {
+    background: #0f172a;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin: 12px 0;
+    position: relative;
+    overflow-x: auto;
+  }
+  .code-block pre {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.82rem;
+    color: #e2e8f0;
+    line-height: 1.6;
+    white-space: pre;
+  }
+  .code-block .comment { color: #64748b; }
+  .code-block .cmd     { color: #34d399; }
+  .code-block .path    { color: #fbbf24; }
+  .code-block .string  { color: #a78bfa; }
+  .code-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #475569;
+    margin-bottom: 6px;
+  }
+
+  /* Inline code */
+  code {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-family: 'Consolas', monospace;
+    font-size: 0.83em;
+    color: #1d4ed8;
+  }
+
+  /* Info / warning / tip boxes */
+  .box {
+    border-radius: 10px;
+    padding: 13px 16px;
+    margin: 14px 0;
+    font-size: 0.83rem;
+    line-height: 1.6;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .box-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+  .box-content strong { display: block; font-size: 0.78rem; font-weight: 800; margin-bottom: 3px; }
+  .box-tip     { background: #f0fdf4; border: 1.5px solid #86efac; color: #14532d; }
+  .box-warn    { background: #fff7ed; border: 1.5px solid #fdba74; color: #7c2d12; }
+  .box-info    { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; }
+  .box-critical{ background: #fff1f2; border: 1.5px solid #fda4af; color: #881337; }
+
+  /* Steps list */
+  .steps-list { list-style: none; counter-reset: step-counter; margin: 10px 0; }
+  .steps-list li {
+    counter-increment: step-counter;
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 0.86rem;
+    color: #334155;
+    align-items: flex-start;
+  }
+  .steps-list li::before {
+    content: counter(step-counter);
+    width: 24px; height: 24px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    border-radius: 50%;
+    font-size: 0.72rem;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Check list */
+  .check-list { list-style: none; margin: 8px 0; }
+  .check-list li {
+    display: flex;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: #334155;
+    margin-bottom: 8px;
+    align-items: flex-start;
+    line-height: 1.5;
+  }
+  .check-list li::before { content: '✓'; color: #16a34a; font-weight: 800; flex-shrink: 0; }
+
+  /* Download button style */
+  .dl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    margin: 6px 0;
+    transition: all 0.15s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  }
+  .dl-blue { background: #2563eb; color: white; }
+  .dl-blue:hover { background: #1d4ed8; }
+  .dl-teal { background: #0891b2; color: white; }
+  .dl-teal:hover { background: #0e7490; }
+  .dl-green { background: #16a34a; color: white; }
+  .dl-green:hover { background: #15803d; }
+
+  /* Table */
+  .guide-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin: 14px 0; }
+  .guide-table th { background: #f8fafc; color: #475569; font-weight: 800; text-align: left; padding: 10px 14px; border-bottom: 2px solid #e2e8f0; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .guide-table td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: top; }
+  .guide-table tr:last-child td { border-bottom: none; }
+  .guide-table tr:hover td { background: #f8fafc; }
+
+  /* File tree */
+  .file-tree {
+    background: #0f172a;
+    border-radius: 10px;
+    padding: 16px 18px;
+    font-family: 'Consolas', monospace;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    line-height: 1.8;
+  }
+  .ft-folder { color: #fbbf24; }
+  .ft-file   { color: #e2e8f0; }
+  .ft-key    { color: #34d399; }
+  .ft-note   { color: #475569; font-size: 0.72rem; }
+
+  /* Progress bar */
+  .progress-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 18px 0 8px;
+    flex-wrap: wrap;
+  }
+  .pb-dot {
+    width: 28px; height: 6px;
+    border-radius: 3px;
+    background: #e2e8f0;
+    transition: background 0.3s;
+  }
+  .pb-dot.done { background: #2563eb; }
+  .pb-label { font-size: 0.7rem; color: #94a3b8; font-weight: 600; margin-left: 6px; }
+
+  /* Screen mockup */
+  .screen-mock {
+    background: #1e293b;
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 14px 0;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  }
+  .screen-bar {
+    background: #0f172a;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .dot-r { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; }
+  .dot-y { width: 10px; height: 10px; border-radius: 50%; background: #eab308; }
+  .dot-g { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; }
+  .screen-bar-title { font-size: 0.7rem; color: #475569; margin-left: 6px; font-family: monospace; }
+  .screen-body { padding: 14px 16px; font-family: 'Consolas', monospace; font-size: 0.78rem; line-height: 1.7; }
+  .sc-prompt { color: #34d399; }
+  .sc-output { color: #94a3b8; }
+  .sc-success{ color: #4ade80; }
+  .sc-url    { color: #38bdf8; }
+
+  /* Footer */
+  .guide-footer {
+    background: white;
+    border-radius: 16px;
+    padding: 28px 36px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1.5px solid #e2e8f0;
+    text-align: center;
+  }
+  .guide-footer h2 { font-size: 1.1rem; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
+  .guide-footer p  { font-size: 0.85rem; color: #64748b; max-width: 480px; margin: 0 auto 16px; }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { padding: 24px 18px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- ── SIDEBAR ── -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <h2>📄 Document Analyzer</h2>
+    <p>Windows Developer Guide</p>
+  </div>
+
+  <div class="sidebar-section">Setup</div>
+  <a href="#s1"><span class="num">1</span> What You'll Build</a>
+  <a href="#s2"><span class="num">2</span> Install Python</a>
+  <a href="#s3"><span class="num">3</span> Install VS Code</a>
+  <a href="#s4"><span class="num">4</span> Install Git</a>
+  <a href="#s5"><span class="num">5</span> VS Code Extensions</a>
+
+  <div class="sidebar-section">Project</div>
+  <a href="#s6"><span class="num">6</span> Get the Code</a>
+  <a href="#s7"><span class="num">7</span> Open in VS Code</a>
+  <a href="#s8"><span class="num">8</span> Virtual Environment</a>
+  <a href="#s9"><span class="num">9</span> Install Dependencies</a>
+
+  <div class="sidebar-section">Configuration</div>
+  <a href="#s10"><span class="num">10</span> Get API Keys</a>
+  <a href="#s11"><span class="num">11</span> Create .env File</a>
+
+  <div class="sidebar-section">Running</div>
+  <a href="#s12"><span class="num">12</span> Launch the App</a>
+  <a href="#s13"><span class="num">13</span> First Use Walkthrough</a>
+  <a href="#s14"><span class="num">14</span> Understand the Code</a>
+  <a href="#s15"><span class="num">15</span> Making Changes</a>
+  <a href="#s16"><span class="num">16</span> Troubleshooting</a>
+</nav>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Windows Developer Setup Guide</h1>
+    <p>A complete walkthrough for beginners — from a fresh Windows machine to a running AI document chat app in Visual Studio Code.</p>
+    <div class="hero-tags">
+      <span class="hero-tag">🐍 Python 3.11+</span>
+      <span class="hero-tag">💻 VS Code</span>
+      <span class="hero-tag">🤖 LangChain + RAG</span>
+      <span class="hero-tag">🧠 Gemini / GPT-4o</span>
+      <span class="hero-tag">🪟 Windows 10/11</span>
+    </div>
+  </div>
+
+  <!-- ── STEP 1 ── -->
+  <div class="step-section" id="s1">
+    <div class="step-header">
+      <div class="step-num sn-blue">1</div>
+      <div class="step-title-block">
+        <div class="step-label">Overview</div>
+        <h2>What You'll Build</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>You will set up and run <strong>Document Analyzer</strong> — an AI-powered web app that lets you upload documents (PDF, Word, Excel, Text) and chat with their contents in English or German.</p>
+
+      <table class="guide-table">
+        <thead><tr><th>Component</th><th>What It Does</th><th>Technology</th></tr></thead>
+        <tbody>
+          <tr><td>📄 Document Loader</td><td>Parses uploaded files into text</td><td>pypdf, python-docx, pandas</td></tr>
+          <tr><td>✂️ Text Chunker</td><td>Splits text into searchable chunks</td><td>LangChain TextSplitters</td></tr>
+          <tr><td>🔢 Embeddings</td><td>Converts text to vectors (numbers)</td><td>HuggingFace or OpenAI</td></tr>
+          <tr><td>🗄️ Vector Store</td><td>Stores and searches vectors</td><td>ChromaDB (local)</td></tr>
+          <tr><td>🤖 LLM</td><td>Answers questions using context</td><td>Gemini 2.5 Flash or GPT-4o</td></tr>
+          <tr><td>🖥️ Web UI</td><td>Chat interface in the browser</td><td>Streamlit</td></tr>
+        </tbody>
+      </table>
+
+      <div class="box box-info">
+        <div class="box-icon">💡</div>
+        <div class="box-content">
+          <strong>No AI experience needed</strong>
+          This guide explains each concept as you go. You only need basic computer skills and the ability to follow steps.
+        </div>
+      </div>
+
+      <h3>What you'll need</h3>
+      <ul class="check-list">
+        <li>A Windows 10 or Windows 11 computer</li>
+        <li>Internet connection (for downloads and AI API calls)</li>
+        <li>At least one free API key — Google Gemini (recommended, free tier available)</li>
+        <li>About 30–45 minutes for first-time setup</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── STEP 2 ── -->
+  <div class="step-section" id="s2">
+    <div class="step-header">
+      <div class="step-num sn-teal">2</div>
+      <div class="step-title-block">
+        <div class="step-label">Step 1 of 16</div>
+        <h2>Install Python 3.11+</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Python is the programming language this app is written in. You need version 3.11 or newer.</p>
+
+      <ol class="steps-list">
+        <li>Go to <strong>python.org/downloads</strong> and click the big yellow "Download Python 3.x.x" button.</li>
+        <li>Run the downloaded installer (<code>python-3.x.x-amd64.exe</code>).</li>
+        <li><strong style="color:#dc2626">⚠️ Critical:</strong> On the first screen, check <strong>"Add Python to PATH"</strong> before clicking Install Now. If you miss this, uninstall and reinstall.</li>
+        <li>Click <strong>"Install Now"</strong> and wait for it to finish.</li>
+        <li>Click "Close" when done.</li>
+      </ol>
+
+      <div class="box box-critical">
+        <div class="box-icon">⚠️</div>
+        <div class="box-content">
+          <strong>Must check "Add Python to PATH"</strong>
+          Without this checkbox, Windows won't find Python when you type commands. It's the most common beginner mistake — look for it at the very bottom of the first installer screen.
+        </div>
+      </div>
+
+      <h3>Verify the installation</h3>
+      <p>Press <code>Windows + R</code>, type <code>cmd</code>, press Enter. Then type:</p>
+      <div class="code-block">
+        <pre><span class="sc-prompt">C:\Users\You></span> <span class="cmd">python --version</span>
+<span class="sc-output">Python 3.12.3</span>
+
+<span class="sc-prompt">C:\Users\You></span> <span class="cmd">pip --version</span>
+<span class="sc-output">pip 24.0 from C:\Users\You\AppData\Local\Programs\Python\... (python 3.12)</span></pre>
+      </div>
+
+      <div class="box box-tip">
+        <div class="box-icon">✅</div>
+        <div class="box-content">If both commands show version numbers, Python is installed correctly. Close this Command Prompt window.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 3 ── -->
+  <div class="step-section" id="s3">
+    <div class="step-header">
+      <div class="step-num sn-purple">3</div>
+      <div class="step-title-block">
+        <div class="step-label">Step 2 of 16</div>
+        <h2>Install Visual Studio Code</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Visual Studio Code (VS Code) is the code editor you'll use to browse, edit, and run the project. It's free and made by Microsoft.</p>
+
+      <div class="box box-info">
+        <div class="box-icon">ℹ️</div>
+        <div class="box-content">
+          <strong>VS Code vs Visual Studio</strong>
+          VS Code (code.visualstudio.com) is a lightweight editor for all languages. Visual Studio is a large IDE mainly for C#/.NET. We're using VS Code — it's the right tool for Python.
+        </div>
+      </div>
+
+      <ol class="steps-list">
+        <li>Go to <strong>code.visualstudio.com</strong> and click "Download for Windows".</li>
+        <li>Run the installer (<code>VSCodeSetup-x64-x.x.x.exe</code>).</li>
+        <li>Accept the agreement, click Next through the screens.</li>
+        <li>On the "Additional Tasks" screen, check all boxes — especially <strong>"Add to PATH"</strong> and <strong>"Register Code as default editor"</strong>.</li>
+        <li>Click Install, then Finish.</li>
+      </ol>
+
+      <div class="box box-tip">
+        <div class="box-icon">💡</div>
+        <div class="box-content">After install, VS Code opens automatically. You can close it for now — we'll come back to it once the project is downloaded.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 4 ── -->
+  <div class="step-section" id="s4">
+    <div class="step-header">
+      <div class="step-num sn-orange">4</div>
+      <div class="step-title-block">
+        <div class="step-label">Step 3 of 16</div>
+        <h2>Install Git for Windows</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Git is a version control tool used to download (<em>clone</em>) the project from GitHub and track code changes. It also comes with <strong>Git Bash</strong>, which gives you a Unix-style terminal.</p>
+
+      <ol class="steps-list">
+        <li>Go to <strong>git-scm.com/download/win</strong> — the download starts automatically.</li>
+        <li>Run the installer.</li>
+        <li>Click <strong>Next</strong> through all screens — the defaults are all correct.</li>
+        <li>On the "Choosing the default editor" screen, you can select "Visual Studio Code" from the dropdown if you want.</li>
+        <li>Click Install, then Finish.</li>
+      </ol>
+
+      <h3>Verify</h3>
+      <div class="code-block">
+        <pre><span class="sc-prompt">C:\Users\You></span> <span class="cmd">git --version</span>
+<span class="sc-output">git version 2.45.0.windows.1</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 5 ── -->
+  <div class="step-section" id="s5">
+    <div class="step-header">
+      <div class="step-num sn-sky">5</div>
+      <div class="step-title-block">
+        <div class="step-label">Step 4 of 16</div>
+        <h2>Install VS Code Extensions</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Extensions add language support, linting, and smart code suggestions to VS Code. Open VS Code now and install these:</p>
+
+      <h3>How to install an extension</h3>
+      <ol class="steps-list">
+        <li>Open VS Code.</li>
+        <li>Click the <strong>Extensions icon</strong> in the left sidebar (or press <code>Ctrl + Shift + X</code>).</li>
+        <li>Search for the extension name and click <strong>Install</strong>.</li>
+      </ol>
+
+      <h3>Required extensions</h3>
+      <table class="guide-table">
+        <thead><tr><th>Extension Name</th><th>Publisher</th><th>Why You Need It</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Python</strong></td><td>Microsoft</td><td>Run Python, see errors, debug code</td></tr>
+          <tr><td><strong>Pylance</strong></td><td>Microsoft</td><td>Smart autocomplete and type checking</td></tr>
+          <tr><td><strong>Python Indent</strong></td><td>Kevin Rose</td><td>Auto-indents Python code correctly</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Recommended extras</h3>
+      <table class="guide-table">
+        <thead><tr><th>Extension</th><th>Why It Helps</th></tr></thead>
+        <tbody>
+          <tr><td><strong>GitLens</strong></td><td>See who changed what in the code history</td></tr>
+          <tr><td><strong>Rainbow CSV</strong></td><td>Color-codes CSV columns in the editor</td></tr>
+          <tr><td><strong>.env support</strong> (by IronGeek)</td><td>Syntax highlighting for .env files</td></tr>
+        </tbody>
+      </table>
+
+      <div class="box box-tip">
+        <div class="box-icon">💡</div>
+        <div class="box-content">After installing the Python extension, a popup may ask you to "Select Interpreter." You can dismiss it for now — we'll do it in Step 8 after creating the virtual environment.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 6 ── -->
+  <div class="step-section" id="s6">
+    <div class="step-header">
+      <div class="step-num sn-indigo">6</div>
+      <div class="step-title-block">
+        <div class="step-label">Step 5 of 16</div>
+        <h2>Get the Project Code</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>You need the project files on your computer. Choose one of these two methods:</p>
+
+      <h3>Option A — Clone with Git (recommended)</h3>
+      <p>Open <strong>Command Prompt</strong> or <strong>Git Bash</strong> and run:</p>
+      <div class="code-block">
+        <div class="code-label">Command Prompt / Git Bash</div>
+        <pre><span class="sc-prompt">C:\Users\You></span> <span class="cmd">cd Desktop</span>
+<span class="sc-prompt">C:\Users\You\Desktop></span> <span class="cmd">git clone https://github.com/your-username/DocumentAnalyzer.git</span>
+<span class="sc-output">Cloning into 'DocumentAnalyzer'...
+remote: Counting objects: 42, done.
+Receiving objects: 100% (42/42), done.</span></pre>
+      </div>
+
+      <div class="box box-info">
+        <div class="box-icon">ℹ️</div>
+        <div class="box-content">Replace <code>your-username</code> with the actual GitHub username of the repository owner. The URL comes from the green "Code" button on GitHub.</div>
+      </div>
+
+      <h3>Option B — Download ZIP</h3>
+      <ol class="steps-list">
+        <li>Go to the GitHub repository page.</li>
+        <li>Click the green <strong>"Code"</strong> button → <strong>"Download ZIP"</strong>.</li>
+        <li>Save the zip to your Desktop.</li>
+        <li>Right-click the zip → <strong>"Extract All"</strong> → choose Desktop as the destination.</li>
+      </ol>
+
+      <div class="box box-tip">
+        <div class="box-icon">✅</div>
+        <div class="box-content">Either way, you should now have a folder called <code>DocumentAnalyzer</code> on your Desktop (or wherever you chose).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 7 ── -->
+  <div class="step-section" id="s7">
+    <div class="step-header">
+      <div class="step-num sn-teal">7</div>
+      <div class="step-title-block">
+        <div class="step-label">Step 6 of 16</div>
+        <h2>Open the Project in VS Code</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Opening the entire project <em>folder</em> (not a single file) is important — it lets VS Code understand the project structure.</p>
+
+      <ol class="steps-list">
+        <li>Open VS Code.</li>
+        <li>Go to <strong>File → Open Folder…</strong> (or press <code>Ctrl + K</code>, then <code>Ctrl + O</code>).</li>
+        <li>Navigate to and select the <code>DocumentAnalyzer</code> folder.</li>
+        <li>Click <strong>"Select Folder"</strong>.</li>
+        <li>If VS Code asks "Do you trust the authors of this folder?" — click <strong>"Yes, I trust the authors"</strong>.</li>
+      </ol>
+
+      <p>You should now see the project files in the left panel:</p>
+
+      <div class="file-tree">
+        <span class="ft-folder">📁 DocumentAnalyzer/</span><br>
+        &nbsp;&nbsp;<span class="ft-key">📄 app.py</span> &nbsp;&nbsp;&nbsp;<span class="ft-note">← main app file</span><br>
+        &nbsp;&nbsp;<span class="ft-file">📄 requirements.txt</span><br>
+        &nbsp;&nbsp;<span class="ft-key">📄 run.bat</span> &nbsp;&nbsp;&nbsp;<span class="ft-note">← Windows launcher</span><br>
+        &nbsp;&nbsp;<span class="ft-key">📄 run.ps1</span> &nbsp;&nbsp;&nbsp;<span class="ft-note">← PowerShell launcher</span><br>
+        &nbsp;&nbsp;<span class="ft-file">📄 .env.example</span><br>
+        &nbsp;&nbsp;<span class="ft-folder">📁 src/</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-file">📄 document_loader.py</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-file">📄 vector_store.py</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-file">📄 llm_manager.py</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-file">📄 rag_chain.py</span><br>
+        &nbsp;&nbsp;<span class="ft-folder">📁 docs/</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-file">📄 README.md</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-file">📄 setup_guide.md</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 8 ── -->
+  <div class="step-section" id="s8">
+    <div class="step-header">
+      <div class="step-num sn-amber">8</div>
+      <div class="step-title-block">
+        <div class="step-label">Step 7 of 16</div>
+        <h2>Create a Virtual Environment</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="box box-info">
+        <div class="box-icon">🎓</div>
+        <div class="box-content">
+          <strong>What is a virtual environment?</strong>
+          Think of it as a private sandbox for this project. Python packages you install inside it don't affect any other project on your computer — and each project can use different versions of the same package. Always use one.
+        </div>
+      </div>
+
+      <h3>Open the integrated terminal in VS Code</h3>
+      <ol class="steps-list">
+        <li>In VS Code, go to <strong>Terminal → New Terminal</strong> (or press <code>Ctrl + `</code>).</li>
+        <li>A terminal panel opens at the bottom. It should show a PowerShell prompt pointing to your project folder.</li>
+      </ol>
+
+      <h3>Create the virtual environment</h3>
+      <div class="code-block">
+        <div class="code-label">VS Code Terminal (PowerShell)</div>
+        <pre><span class="sc-prompt">PS C:\Users\You\Desktop\DocumentAnalyzer></span> <span class="cmd">python -m venv venv</span></pre>
+      </div>
+      <p>This creates a <code>venv/</code> folder inside the project. It takes about 10–20 seconds.</p>
+
+      <h3>Activate the virtual environment</h3>
+      <div class="code-block">
+        <div class="code-label">VS Code Terminal (PowerShell)</div>
+        <pre><span class="sc-prompt">PS C:\...\DocumentAnalyzer></span> <span class="cmd">.\venv\Scripts\Activate.ps1</span>
+<span class="sc-success">(venv) PS C:\...\DocumentAnalyzer></span>  <span class="comment"># ← (venv) confirms it's active</span></pre>
+      </div>
+
+      <div class="box box-warn">
+        <div class="box-icon">⚠️</div>
+        <div class="box-content">
+          <strong>Execution Policy Error?</strong>
+          If you see "cannot be loaded because running scripts is disabled", run this once:<br>
+          <code>Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser</code><br>
+          Then try the Activate command again.
+        </div>
+      </div>
+
+      <h3>Tell VS Code to use this Python</h3>
+      <ol class="steps-list">
+        <li>Press <code>Ctrl + Shift + P</code> to open the Command Palette.</li>
+        <li>Type <strong>"Python: Select Interpreter"</strong> and press Enter.</li>
+        <li>Choose the option that shows <code>venv</code> in its path, e.g. <code>.\venv\Scripts\python.exe</code>.</li>
+      </ol>
+
+      <p>The selected interpreter now shows in the VS Code status bar at the bottom left.</p>
+    </div>
+  </div>
+
+  <!-- ── STEP 9 ── -->
+  <div class="step-section" id="s9">
+    <div class="step-header">
+      <div class="step-num sn-green">9</div>
+      <div class="step-title-block">
+        <div class="step-label">Step 8 of 16</div>
+        <h2>Install Python Dependencies</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>The <code>requirements.txt</code> file lists every Python package this project needs. One command installs them all.</p>
+
+      <div class="box box-info">
+        <div class="box-icon">🎓</div>
+        <div class="box-content">
+          <strong>What is pip?</strong>
+          pip is Python's package manager — like an app store for Python libraries. When you run <code>pip install</code>, it downloads and installs packages from the internet.
+        </div>
+      </div>
+
+      <h3>Install all packages</h3>
+      <div class="code-block">
+        <div class="code-label">VS Code Terminal — make sure (venv) is visible in the prompt</div>
+        <pre><span class="sc-prompt">(venv) PS C:\...\DocumentAnalyzer></span> <span class="cmd">pip install -r requirements.txt</span>
+<span class="sc-output">Collecting streamlit>=1.35.0
+  Downloading streamlit-1.36.0-py3-none-any.whl (8.3 MB)
+... (many packages, takes 2-5 minutes) ...</span>
+<span class="sc-success">Successfully installed streamlit-1.36.0 langchain-0.2.5 ...</span></pre>
+      </div>
+
+      <h3>Install the embedding library</h3>
+      <div class="code-block">
+        <pre><span class="sc-prompt">(venv) PS C:\...\DocumentAnalyzer></span> <span class="cmd">pip install fastembed</span>
+<span class="sc-output">Collecting fastembed
+...</span>
+<span class="sc-success">Successfully installed fastembed-0.3.0 ...</span></pre>
+      </div>
+
+      <div class="box box-tip">
+        <div class="box-icon">💡</div>
+        <div class="box-content">
+          <strong>First run downloads models</strong>
+          The first time you run the app, FastEmbed will download the multilingual model (~90 MB). This only happens once — it's cached for future runs.
+        </div>
+      </div>
+
+      <h3>Verify key packages</h3>
+      <div class="code-block">
+        <pre><span class="sc-prompt">(venv)></span> <span class="cmd">python -c "import streamlit, langchain, chromadb; print('All good!')"</span>
+<span class="sc-success">All good!</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 10 ── -->
+  <div class="step-section" id="s10">
+    <div class="step-header">
+      <div class="step-num sn-rose">10</div>
+      <div class="step-title-block">
+        <div class="step-label">Step 9 of 16</div>
+        <h2>Get Your API Keys</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>The app calls AI models (Gemini or GPT-4o) via the internet. An API key is like a password that identifies your account when making those calls.</p>
+
+      <div class="box box-tip">
+        <div class="box-icon">🌟</div>
+        <div class="box-content">
+          <strong>Start with Google Gemini — it's free</strong>
+          Google Gemini has a free tier with generous limits — great for learning. You only need one key to start.
+        </div>
+      </div>
+
+      <h3>Get a Google Gemini API key (recommended)</h3>
+      <ol class="steps-list">
+        <li>Go to <strong>aistudio.google.com</strong> and sign in with your Google account.</li>
+        <li>Click <strong>"Get API key"</strong> in the top left.</li>
+        <li>Click <strong>"Create API key"</strong>.</li>
+        <li>Copy the key (starts with <code>AIza...</code>) and paste it somewhere safe temporarily.</li>
+      </ol>
+
+      <h3>Get an OpenAI API key (optional)</h3>
+      <ol class="steps-list">
+        <li>Go to <strong>platform.openai.com/api-keys</strong> and sign in.</li>
+        <li>Click <strong>"Create new secret key"</strong>.</li>
+        <li>Copy the key (starts with <code>sk-...</code>).</li>
+        <li>Note: OpenAI requires a paid account or free credits to use GPT-4o.</li>
+      </ol>
+
+      <table class="guide-table">
+        <thead><tr><th>Key</th><th>Provider</th><th>Cost</th><th>Used For</th></tr></thead>
+        <tbody>
+          <tr><td><code>GOOGLE_API_KEY</code></td><td>Google</td><td>Free tier available</td><td>Gemini 2.5/2.0/1.5 models</td></tr>
+          <tr><td><code>OPENAI_API_KEY</code></td><td>OpenAI</td><td>Paid (credits)</td><td>GPT-4o + OpenAI embeddings</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── STEP 11 ── -->
+  <div class="step-section" id="s11">
+    <div class="step-header">
+      <div class="step-num sn-orange">11</div>
+      <div class="step-title-block">
+        <div class="step-label">Step 10 of 16</div>
+        <h2>Create the .env File</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>The app reads API keys from a <code>.env</code> file in the project folder. Never commit this file to GitHub — it's your private credential file.</p>
+
+      <h3>In VS Code terminal</h3>
+      <div class="code-block">
+        <pre><span class="sc-prompt">(venv) PS C:\...\DocumentAnalyzer></span> <span class="cmd">copy .env.example .env</span></pre>
+      </div>
+
+      <h3>Edit the .env file</h3>
+      <ol class="steps-list">
+        <li>In the VS Code file explorer (left panel), click on <code>.env</code> to open it.</li>
+        <li>You'll see the template. Add your key(s):</li>
+      </ol>
+
+      <div class="code-block">
+        <div class="code-label">.env  (in the project root folder)</div>
+        <pre><span class="comment"># Add your key(s) here. You only need ONE to start.</span>
+
+<span class="path">OPENAI_API_KEY</span>=<span class="string">sk-your-key-here</span>
+<span class="path">GOOGLE_API_KEY</span>=<span class="string">AIza-your-key-here</span></pre>
+      </div>
+
+      <div class="box box-critical">
+        <div class="box-icon">🔒</div>
+        <div class="box-content">
+          <strong>Keep .env private!</strong>
+          Never share this file or paste its contents anywhere. Never commit it to GitHub. The project's <code>.gitignore</code> already excludes it, but be careful with screenshots too.
+        </div>
+      </div>
+
+      <div class="box box-info">
+        <div class="box-icon">ℹ️</div>
+        <div class="box-content">
+          If you only have a Gemini key, the app automatically uses free HuggingFace embeddings — you don't need OpenAI for embeddings.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 12 ── -->
+  <div class="step-section" id="s12">
+    <div class="step-header">
+      <div class="step-num sn-green">12</div>
+      <div class="step-title-block">
+        <div class="step-label">Step 11 of 16</div>
+        <h2>Launch the Application</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>You have two ways to run the app. Both do the same thing.</p>
+
+      <h3>Option A — Double-click run.bat (easiest)</h3>
+      <p>In Windows Explorer, navigate to the <code>DocumentAnalyzer</code> folder and double-click <code>run.bat</code>. A terminal window will open, install anything missing, and launch the app.</p>
+
+      <h3>Option B — VS Code terminal (for developers)</h3>
+      <div class="code-block">
+        <div class="code-label">VS Code Terminal — (venv) must be active</div>
+        <pre><span class="sc-prompt">(venv) PS C:\...\DocumentAnalyzer></span> <span class="cmd">streamlit run app.py</span>
+
+<span class="sc-output">  You can now view your Streamlit app in your browser.</span>
+
+<span class="sc-output">  Local URL: </span><span class="sc-url">http://localhost:8501</span>
+<span class="sc-output">  Network URL: http://192.168.1.x:8501</span></pre>
+      </div>
+
+      <ol class="steps-list">
+        <li>The browser opens automatically at <code>http://localhost:8501</code>.</li>
+        <li>If it doesn't open, copy <code>http://localhost:8501</code> and paste it in Chrome or Edge.</li>
+        <li>You should see the Document Analyzer chat interface.</li>
+        <li>To stop the app: go back to the terminal and press <code>Ctrl + C</code>.</li>
+      </ol>
+
+      <div class="box box-tip">
+        <div class="box-icon">💡</div>
+        <div class="box-content">The app keeps running as long as the terminal window is open. If you close the terminal, the app stops. The browser tab will show a connection error — just re-run the command to restart it.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 13 ── -->
+  <div class="step-section" id="s13">
+    <div class="step-header">
+      <div class="step-num sn-blue">13</div>
+      <div class="step-title-block">
+        <div class="step-label">Step 12 of 16</div>
+        <h2>First Use Walkthrough</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Follow these steps in the browser the first time you open the app.</p>
+
+      <ol class="steps-list">
+        <li>
+          <strong>Enter your API key</strong><br>
+          In the left sidebar, click <strong>🔑 API Keys</strong> to expand it. Paste your Gemini key in the "Google API Key" box. Click <strong>💾 Save Keys</strong>.
+        </li>
+        <li>
+          <strong>Select an LLM</strong><br>
+          In the sidebar dropdown, choose <strong>Google Gemini 2.5 Flash</strong> (recommended for speed and quality).
+        </li>
+        <li>
+          <strong>Upload documents</strong><br>
+          Click the upload area or drag and drop your files. Supported: <code>.pdf</code>, <code>.docx</code>, <code>.xlsx</code>, <code>.txt</code>, <code>.md</code>. You can upload multiple files at once.
+        </li>
+        <li>
+          <strong>Index the documents</strong><br>
+          Click the red <strong>⚡ Index Documents</strong> button. Wait for the "✅ Indexed N chunks" success message. This processes the files and stores them in the vector database.
+        </li>
+        <li>
+          <strong>Ask a question</strong><br>
+          Type a question in the chat box at the bottom. You can ask in English or German. The answer will always appear in <strong>both languages</strong>.
+        </li>
+      </ol>
+
+      <div class="box box-tip">
+        <div class="box-icon">🌍</div>
+        <div class="box-content">
+          <strong>Example questions to try:</strong><br>
+          "What is this document about?" &nbsp;·&nbsp; "Summarize the key points" &nbsp;·&nbsp; "Was steht im Dokument über...?" (German)
+        </div>
+      </div>
+
+      <div class="box box-info">
+        <div class="box-icon">💾</div>
+        <div class="box-content">
+          <strong>Indexed documents are saved automatically</strong>
+          The next time you start the app, your indexed documents are still available in <code>chroma_db/</code>. You don't need to re-index unless you want to add new files.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 14 ── -->
+  <div class="step-section" id="s14">
+    <div class="step-header">
+      <div class="step-num sn-purple">14</div>
+      <div class="step-title-block">
+        <div class="step-label">Step 13 of 16</div>
+        <h2>Understand the Code Structure</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>As a developer, you should know what each file does before making changes.</p>
+
+      <table class="guide-table">
+        <thead><tr><th>File</th><th>What It Does</th><th>When to Edit</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>app.py</code></td>
+            <td>The main Streamlit app — sidebar, file upload, chat UI, session state</td>
+            <td>To change the UI, add new buttons, or change how results are displayed</td>
+          </tr>
+          <tr>
+            <td><code>src/document_loader.py</code></td>
+            <td>Parses PDF/DOCX/XLSX/TXT files into text chunks</td>
+            <td>To add new file format support, or change chunk size</td>
+          </tr>
+          <tr>
+            <td><code>src/vector_store.py</code></td>
+            <td>Manages ChromaDB — stores, retrieves, and recovers from errors</td>
+            <td>To change retrieval settings (e.g. top-k), or switch embedding models</td>
+          </tr>
+          <tr>
+            <td><code>src/llm_manager.py</code></td>
+            <td>Factory that creates the correct LLM object based on user selection</td>
+            <td>To add new LLM models or change temperature</td>
+          </tr>
+          <tr>
+            <td><code>src/rag_chain.py</code></td>
+            <td>The RAG pipeline — builds the prompt, calls the LLM, streams the answer</td>
+            <td>To change the system prompt or answer format</td>
+          </tr>
+          <tr>
+            <td><code>requirements.txt</code></td>
+            <td>Lists all Python packages the project depends on</td>
+            <td>When you add a new library (add its name here too)</td>
+          </tr>
+          <tr>
+            <td><code>.env</code></td>
+            <td>Your private API keys — never shared</td>
+            <td>To add or update API keys</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="box box-info">
+        <div class="box-icon">🎓</div>
+        <div class="box-content">
+          <strong>Key concept: RAG (Retrieval-Augmented Generation)</strong>
+          Instead of asking the AI a question cold, we first search our documents for the most relevant passages, then give those passages to the AI as context. This makes answers accurate and grounded in your actual documents.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 15 ── -->
+  <div class="step-section" id="s15">
+    <div class="step-header">
+      <div class="step-num sn-teal">15</div>
+      <div class="step-title-block">
+        <div class="step-label">Step 14 of 16</div>
+        <h2>Making Changes &amp; Developing</h2>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Now that everything runs, here's how to work on the code day-to-day.</p>
+
+      <h3>Starting work each day</h3>
+      <div class="code-block">
+        <pre><span class="comment"># 1. Open VS Code and your project folder (File → Open Recent)</span>
+<span class="comment"># 2. Open the terminal (Ctrl + `) and activate venv:</span>
+<span class="sc-prompt">PS C:\...\DocumentAnalyzer></span> <span class="cmd">.\venv\Scripts\Activate.ps1</span>
+<span class="comment"># 3. Start the app:</span>
+<span class="sc-prompt">(venv) PS C:\...\DocumentAnalyzer></span> <span class="cmd">streamlit run app.py</span></pre>
+      </div>
+
+      <h3>Hot reload — no restart needed for most changes</h3>
+      <p>Streamlit watches your files. When you save a change to <code>app.py</code> or any <code>src/</code> file, it shows a <strong>"Source file changed — rerun?"</strong> banner in the browser. Click <strong>Always rerun</strong> to apply changes instantly.</p>
+
+      <h3>When you do need to restart</h3>
+      <ul class="check-list">
+        <li>After installing a new Python package with pip</li>
+        <li>After changing <code>.env</code> (environment variables are read at startup)</li>
+        <li>After changing <code>.streamlit/config.toml</code></li>
+      </ul>
+
+      <h3>Useful VS Code shortcuts</h3>
+      <table class="guide-table">
+        <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><code>Ctrl + `</code></td><td>Open / close terminal</td></tr>
+          <tr><td><code>Ctrl + Shift + P</code></td><td>Command palette (search all commands)</td></tr>
+          <tr><td><code>Ctrl + P</code></td><td>Quick open — search and jump to any file</td></tr>
+          <tr><td><code>Ctrl + /</code></td><td>Toggle comment on selected lines</td></tr>
+          <tr><td><code>F5</code></td><td>Start debugging (set breakpoints by clicking the gutter)</td></tr>
+          <tr><td><code>Ctrl + S</code></td><td>Save file (always save before checking app)</td></tr>
+          <tr><td><code>Alt + Click</code></td><td>Multiple cursors — edit many lines at once</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── STEP 16 ── -->
+  <div class="step-section" id="s16">
+    <div class="step-header">
+      <div class="step-num sn-gray">16</div>
+      <div class="step-title-block">
+        <div class="step-label">Step 15 of 16</div>
+        <h2>Troubleshooting</h2>
+      </div>
+    </div>
+    <div class="step-body">
+
+      <table class="guide-table">
+        <thead><tr><th>Error / Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>python: command not found</code></td>
+            <td>Python not on PATH</td>
+            <td>Reinstall Python with "Add to PATH" checked, or restart your computer</td>
+          </tr>
+          <tr>
+            <td><code>cannot be loaded, running scripts is disabled</code></td>
+            <td>PowerShell execution policy</td>
+            <td>Run: <code>Set-ExecutionPolicy RemoteSigned -Scope CurrentUser</code></td>
+          </tr>
+          <tr>
+            <td><code>ModuleNotFoundError</code></td>
+            <td>Package not installed, or wrong Python selected</td>
+            <td>Ensure <code>(venv)</code> is active, then <code>pip install -r requirements.txt</code></td>
+          </tr>
+          <tr>
+            <td>API key invalid / 400 error</td>
+            <td>Wrong key or key not saved</td>
+            <td>Regenerate key at aistudio.google.com, re-enter in sidebar and click Save</td>
+          </tr>
+          <tr>
+            <td>Gemini 404 model not found</td>
+            <td>Wrong model name</td>
+            <td>In <code>llm_manager.py</code>, ensure model is <code>gemini-2.5-flash</code> (no date suffix)</td>
+          </tr>
+          <tr>
+            <td>Answer says "document context is empty"</td>
+            <td>Documents not indexed</td>
+            <td>Upload files and click ⚡ Index Documents before asking questions</td>
+          </tr>
+          <tr>
+            <td>ChromaDB readonly / locked error</td>
+            <td>Corrupted vector store</td>
+            <td>The app auto-recovers. If it persists: <code>rmdir /s /q chroma_db</code> then re-index</td>
+          </tr>
+          <tr>
+            <td>Scanned PDF — no text extracted</td>
+            <td>Missing OCR libraries</td>
+            <td>Install Tesseract from <code>github.com/UB-Mannheim/tesseract/wiki</code>, then <code>pip install pytesseract pdf2image</code></td>
+          </tr>
+          <tr>
+            <td>Port 8501 already in use</td>
+            <td>Another Streamlit instance running</td>
+            <td>Close the other terminal, or run <code>streamlit run app.py --server.port 8502</code></td>
+          </tr>
+          <tr>
+            <td>Warnings flood in terminal</td>
+            <td>Transformer/torchvision logs</td>
+            <td>Already suppressed by <code>.streamlit/config.toml</code> and env vars in <code>app.py</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="box box-tip">
+        <div class="box-icon">💡</div>
+        <div class="box-content">
+          <strong>General debugging tip:</strong>
+          Read the full error message — the last few lines usually say exactly what's wrong and which file/line number. VS Code highlights the error in the Problems panel (<code>Ctrl + Shift + M</code>).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer / Done -->
+  <div class="guide-footer" id="done">
+    <div style="font-size:2.5rem;margin-bottom:10px">🎉</div>
+    <h2>You're ready to develop!</h2>
+    <p>The app is running, you understand the code, and you know how to fix common issues. From here, try modifying the system prompt in <code>rag_chain.py</code> to change how answers are formatted, or add a new LLM in <code>llm_manager.py</code>.</p>
+    <div style="display:flex;justify-content:center;gap:14px;margin-top:20px;flex-wrap:wrap">
+      <a class="dl-btn dl-blue" href="flowchart.html">📊 System Flowchart</a>
+      <a class="dl-btn dl-teal" href="project_documentation.md">📄 Full Documentation</a>
+      <a class="dl-btn dl-green" href="README.md">📘 README</a>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<script>
+  // Highlight active sidebar link on scroll
+  const sections = document.querySelectorAll('[id^="s"]');
+  const links = document.querySelectorAll('.sidebar a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector('.sidebar a[href="#' + entry.target.id + '"]');
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.5 });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

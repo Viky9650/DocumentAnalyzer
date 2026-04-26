@@ -1,0 +1,118 @@
+============================================================
+  Document Analyzer — Windows Quick Start Guide
+============================================================
+
+WHAT YOU NEED BEFORE STARTING
+------------------------------
+  1. Python 3.11 or newer
+     Download: https://www.python.org/downloads/
+     IMPORTANT: During installation, check the box that says
+                "Add Python to PATH"
+
+  2. At least one API key (you can enter these inside the app too):
+     - OpenAI key:  https://platform.openai.com/api-keys
+     - Gemini key:  https://aistudio.google.com/app/apikey
+
+
+FIRST-TIME SETUP (do this once)
+---------------------------------
+  Double-click:  install.bat
+
+  This will:
+    - Create a Python virtual environment
+    - Install all required packages (~3-5 minutes)
+    - Copy .env.example -> .env for your API keys
+
+
+ADD YOUR API KEYS (optional but recommended)
+---------------------------------------------
+  Open the file ".env" in Notepad and fill in your key(s):
+
+    OPENAI_API_KEY=sk-your-key-here
+    GOOGLE_API_KEY=AIza-your-key-here
+
+  You only need ONE of the two keys to use the app.
+  (You can also enter keys directly in the app's sidebar.)
+
+
+START THE APP (every time)
+---------------------------
+  Double-click:  run.bat
+
+  Your browser will open automatically at:
+    http://localhost:8501
+
+  To stop the app, close the black command window or press Ctrl+C.
+
+
+USING THE APP
+--------------
+  1. Open your browser to http://localhost:8501
+  2. Enter your API key(s) in the sidebar under "API Keys"
+  3. Upload your documents (PDF, Word, Excel, TXT, Markdown)
+  4. Click "Index Documents" (one-time per document set)
+  5. Type your question in the chat box and press Enter
+
+
+SUPPORTED FILE TYPES
+---------------------
+  PDF   .pdf
+  Word  .docx
+  Excel .xlsx / .xls
+  Text  .txt
+  Markdown .md
+
+  Note: Scanned/image-only PDFs require OCR support.
+  See the OCR section below if needed.
+
+
+OPTIONAL: OCR FOR SCANNED PDFs
+--------------------------------
+  If your PDFs are scanned images (no selectable text), you need:
+
+  1. Tesseract OCR for Windows:
+     https://github.com/UB-Mannheim/tesseract/wiki
+     (Download the installer, run it, note the install path)
+
+  2. Poppler for Windows:
+     https://github.com/oschwartz10612/poppler-windows/releases
+     (Download, extract, add the bin/ folder to your PATH)
+
+  After installing both, the app will automatically use OCR
+  on pages where it cannot extract text normally.
+
+
+TROUBLESHOOTING
+----------------
+  "Python not found"
+    -> Re-install Python and make sure "Add to PATH" is checked.
+
+  "pip install failed"
+    -> Open install.bat, right-click, "Run as Administrator"
+
+  App opens but shows a blank page
+    -> Wait a few seconds and refresh the browser (http://localhost:8501)
+
+  "No text could be extracted" for a PDF
+    -> The PDF may be scanned. Install OCR support (see above).
+
+  Port 8501 already in use
+    -> Another Streamlit app is running. Close it, or change the port:
+       streamlit run app.py --server.port 8502
+
+
+PROJECT FILES
+--------------
+  app.py            Main application
+  run.bat           Launch the app (use this daily)
+  install.bat       First-time setup only
+  requirements.txt  Python package list
+  .env              Your API keys (create from .env.example)
+  src/              Application source code
+  chroma_db/        Vector index (auto-created on first use)
+  docs/             Documentation and guides
+
+
+============================================================
+  Questions? Check README.md for full documentation.
+============================================================

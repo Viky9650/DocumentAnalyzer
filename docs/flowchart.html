@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Document Analyzer — System Flowchart</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f0f4f8;
+    color: #1e293b;
+    min-height: 100vh;
+    padding: 32px 20px 48px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .header h1 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+  .header h1 span { color: #2563eb; }
+  .subtitle {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  /* Tab nav */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    padding: 8px 20px;
+    border-radius: 24px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 2px solid #e2e8f0;
+    color: #64748b;
+    background: #fff;
+    transition: all 0.18s;
+    letter-spacing: 0.02em;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .tab:hover { border-color: #2563eb; color: #2563eb; }
+  .tab.active { background: #2563eb; border-color: #2563eb; color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+
+  /* Panels */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ════════════════════════════════════════
+     ARCHITECTURE
+  ════════════════════════════════════════ */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  .lane {
+    border-radius: 16px;
+    padding: 20px 22px 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+  .lane-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lane-label .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+  .lane-input  { background: #eff6ff; border: 2px solid #bfdbfe; }
+  .lane-index  { background: #f0fdf4; border: 2px solid #bbf7d0; }
+  .lane-query  { background: #faf5ff; border: 2px solid #e9d5ff; }
+  .lane-ui     { background: #fff7ed; border: 2px solid #fed7aa; }
+
+  .lane-input  .lane-label { color: #1d4ed8; }
+  .lane-index  .lane-label { color: #15803d; }
+  .lane-query  .lane-label { color: #7c3aed; }
+  .lane-ui     .lane-label { color: #c2410c; }
+
+  .lane-input  .dot { background: #2563eb; }
+  .lane-index  .dot { background: #16a34a; }
+  .lane-query  .dot { background: #7c3aed; }
+  .lane-ui     .dot { background: #ea580c; }
+
+  .node-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .node-row + .node-row { margin-top: 10px; }
+
+  .node {
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.35;
+    white-space: nowrap;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .node small {
+    display: block;
+    font-size: 0.63rem;
+    font-weight: 500;
+    opacity: 0.65;
+    margin-top: 2px;
+    white-space: normal;
+  }
+
+  .n-blue   { background: #dbeafe; border: 1.5px solid #93c5fd; color: #1e40af; }
+  .n-teal   { background: #d1fae5; border: 1.5px solid #6ee7b7; color: #065f46; }
+  .n-purple { background: #ede9fe; border: 1.5px solid #c4b5fd; color: #4c1d95; }
+  .n-orange { background: #ffedd5; border: 1.5px solid #fdba74; color: #9a3412; }
+  .n-green  { background: #dcfce7; border: 1.5px solid #86efac; color: #14532d; }
+  .n-amber  { background: #fef9c3; border: 1.5px solid #fde047; color: #713f12; }
+  .n-diamond {
+    background: #f5f3ff;
+    border: 2px solid #8b5cf6;
+    color: #5b21b6;
+    border-radius: 8px;
+    font-style: italic;
+    font-weight: 800;
+  }
+
+  .arrow { color: #94a3b8; font-size: 1.1rem; flex-shrink: 0; }
+  .arrow-down { text-align: center; color: #cbd5e1; font-size: 1.3rem; margin: 5px auto; line-height: 1; }
+
+  .fork { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; }
+  .fork-item { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .fork-label { font-size: 0.62rem; color: #94a3b8; font-weight: 700; letter-spacing: 0.04em; }
+
+  .db-node {
+    background: linear-gradient(135deg, #d1fae5, #dbeafe);
+    border: 2px solid #34d399;
+    border-radius: 14px;
+    padding: 11px 20px;
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #065f46;
+    box-shadow: 0 2px 8px rgba(52,211,153,0.2);
+  }
+
+  .lane-connector {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 2px 0;
+    color: #94a3b8;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  .lane-connector::before, .lane-connector::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #cbd5e1;
+    max-width: 100px;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1.5px solid #e2e8f0;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.73rem; color: #64748b; font-weight: 600; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* ════════════════════════════════════════
+     STEP FLOWS
+  ════════════════════════════════════════ */
+  .step-diagram { max-width: 640px; margin: 0 auto; }
+  .step-title {
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #1e293b;
+    margin-bottom: 22px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+  .step-flow { display: flex; flex-direction: column; align-items: center; }
+
+  .step-box {
+    width: 100%;
+    max-width: 500px;
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 13px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .step-box:hover { border-color: #2563eb; box-shadow: 0 4px 16px rgba(37,99,235,0.12); }
+
+  .step-icon { font-size: 1.4rem; width: 38px; text-align: center; flex-shrink: 0; }
+  .step-text { flex: 1; }
+  .step-text strong { display: block; font-size: 0.83rem; font-weight: 800; color: #0f172a; margin-bottom: 2px; }
+  .step-text span { font-size: 0.72rem; color: #64748b; line-height: 1.4; }
+
+  .step-badge {
+    font-size: 0.62rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    letter-spacing: 0.06em;
+  }
+  .badge-blue   { background: #dbeafe; color: #1e40af; }
+  .badge-teal   { background: #d1fae5; color: #065f46; }
+  .badge-purple { background: #ede9fe; color: #4c1d95; }
+  .badge-green  { background: #dcfce7; color: #14532d; }
+  .badge-orange { background: #ffedd5; color: #9a3412; }
+  .badge-amber  { background: #fef9c3; color: #713f12; }
+  .badge-red    { background: #fee2e2; color: #991b1b; }
+
+  .step-arrow-down {
+    width: 2px;
+    height: 24px;
+    background: linear-gradient(to bottom, #93c5fd, #2563eb);
+    margin: 0 auto;
+    position: relative;
+  }
+  .step-arrow-down::after {
+    content: '▼';
+    position: absolute;
+    bottom: -13px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.6rem;
+    color: #2563eb;
+  }
+
+  /* branch */
+  .step-branch {
+    width: 100%;
+    max-width: 500px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px;
+    position: relative;
+  }
+  .step-branch::before {
+    content: '';
+    position: absolute;
+    top: -12px; left: 50%;
+    width: 70%; height: 1px;
+    background: #cbd5e1;
+    transform: translateX(-50%);
+  }
+  .branch-node {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 9px 10px;
+    text-align: center;
+    font-size: 0.72rem;
+    color: #64748b;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .branch-node strong { display: block; color: #0f172a; font-size: 0.75rem; margin-bottom: 2px; }
+
+  .step-merge {
+    width: 100%;
+    max-width: 500px;
+    height: 20px;
+    position: relative;
+  }
+  .step-merge::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    width: 70%; height: 1px;
+    background: #cbd5e1;
+    transform: translateX(-50%);
+  }
+
+  /* ════════════════════════════════════════
+     ERROR RECOVERY
+  ════════════════════════════════════════ */
+  .recovery-wrap { max-width: 640px; margin: 0 auto; }
+
+  .recovery-start-box {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto 0;
+    background: #fff;
+    border: 2px solid #bfdbfe;
+    border-radius: 14px;
+    padding: 13px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+
+  .recovery-paths {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 20px;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .rpath { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .rpath-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 10px;
+  }
+  .rl-green  { background: #dcfce7; color: #15803d; }
+  .rl-red    { background: #fee2e2; color: #b91c1c; }
+
+  .rbox {
+    width: 100%;
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 0.77rem;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.4;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  }
+  .rbox small { display: block; font-size: 0.64rem; font-weight: 500; opacity: 0.65; margin-top: 3px; }
+  .rb-green  { background: #dcfce7; border: 2px solid #86efac; color: #14532d; }
+  .rb-red    { background: #fee2e2; border: 2px solid #fca5a5; color: #991b1b; }
+  .rb-amber  { background: #fef9c3; border: 2px solid #fde047; color: #713f12; }
+  .rb-teal   { background: #d1fae5; border: 2px solid #6ee7b7; color: #065f46; }
+
+  .mini-arrow {
+    width: 2px; height: 14px;
+    margin: 0 auto;
+    border-radius: 2px;
+  }
+  .ma-red    { background: #ef4444; opacity: 0.6; }
+  .ma-amber  { background: #eab308; opacity: 0.6; }
+  .ma-teal   { background: #14b8a6; opacity: 0.6; }
+
+  .recovery-end-box {
+    max-width: 500px;
+    margin: 20px auto 0;
+    background: #fff;
+    border: 2px solid #86efac;
+    border-radius: 14px;
+    padding: 13px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 2px 8px rgba(22,163,74,0.15);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Document <span>Analyzer</span></h1>
+  <p class="subtitle">System Architecture &amp; Flow Diagrams</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('arch', this)">🏗 Architecture</div>
+  <div class="tab" onclick="showTab('index', this)">📥 Indexing Flow</div>
+  <div class="tab" onclick="showTab('query', this)">💬 Query Flow</div>
+  <div class="tab" onclick="showTab('recovery', this)">🔄 Error Recovery</div>
+</div>
+
+<!-- ── ARCHITECTURE ── -->
+<div class="panel active" id="tab-arch">
+  <div class="arch-grid">
+
+    <div class="lane lane-input">
+      <div class="lane-label"><div class="dot"></div>📥 Input Layer</div>
+      <div class="node-row">
+        <div class="node n-blue">👤 User</div>
+        <div class="arrow">→</div>
+        <div class="node n-blue">Upload Documents</div>
+        <div class="arrow">→</div>
+        <div class="node n-diamond">File Type?</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="fork">
+        <div class="fork-item">
+          <div class="fork-label">PDF</div>
+          <div class="node n-teal">pypdf<small>+ OCR fallback</small></div>
+        </div>
+        <div class="fork-item">
+          <div class="fork-label">DOCX</div>
+          <div class="node n-teal">python-docx<small>paragraphs + tables</small></div>
+        </div>
+        <div class="fork-item">
+          <div class="fork-label">XLSX</div>
+          <div class="node n-teal">pandas<small>sheet-by-sheet</small></div>
+        </div>
+        <div class="fork-item">
+          <div class="fork-label">TXT / MD</div>
+          <div class="node n-teal">Plain text<small>Unicode read</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lane-connector">⬇ parsed documents</div>
+
+    <div class="lane lane-index">
+      <div class="lane-label"><div class="dot"></div>⚙️ Indexing Pipeline</div>
+      <div class="node-row">
+        <div class="node n-teal">Text Chunker<small>1000 chars · 150 overlap</small></div>
+        <div class="arrow">→</div>
+        <div class="node n-diamond">Embedding?</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="fork">
+        <div class="fork-item">
+          <div class="fork-label">OpenAI key set</div>
+          <div class="node n-green">OpenAI<small>text-embedding-3-small</small></div>
+        </div>
+        <div class="fork-item">
+          <div class="fork-label">Gemini only (free)</div>
+          <div class="node n-green">HuggingFace<small>multilingual MiniLM</small></div>
+        </div>
+      </div>
+      <div class="arrow-down" style="margin-top:10px">↓</div>
+      <div class="node-row" style="justify-content:center">
+        <div class="db-node">🗄️ ChromaDB &nbsp;—&nbsp; Persistent Vector Store</div>
+      </div>
+    </div>
+
+    <div class="lane-connector">⬇ indexed &nbsp;·&nbsp; ↕ retrieve</div>
+
+    <div class="lane lane-query">
+      <div class="lane-label"><div class="dot"></div>💬 Query Pipeline</div>
+      <div class="node-row" style="flex-wrap:wrap">
+        <div class="node n-purple">👤 Question<small>DE / EN</small></div>
+        <div class="arrow">→</div>
+        <div class="node n-purple">Embed Query</div>
+        <div class="arrow">→</div>
+        <div class="node n-purple">Retriever<small>Top-6 chunks</small></div>
+        <div class="arrow">→</div>
+        <div class="node n-purple">Prompt Builder</div>
+        <div class="arrow">→</div>
+        <div class="node n-diamond">LLM?</div>
+      </div>
+      <div class="arrow-down">↓</div>
+      <div class="fork">
+        <div class="fork-item">
+          <div class="fork-label">GPT-4o</div>
+          <div class="node n-green">OpenAI<small>GPT-4o</small></div>
+        </div>
+        <div class="fork-item">
+          <div class="fork-label">Gemini 2.5</div>
+          <div class="node n-green">Google<small>2.5 Flash</small></div>
+        </div>
+        <div class="fork-item">
+          <div class="fork-label">Gemini 2.0</div>
+          <div class="node n-green">Google<small>2.0 Flash</small></div>
+        </div>
+        <div class="fork-item">
+          <div class="fork-label">Gemini 1.5</div>
+          <div class="node n-green">Google<small>Pro / Flash</small></div>
+        </div>
+      </div>
+      <div class="arrow-down" style="margin-top:10px">↓</div>
+      <div class="node-row" style="justify-content:center;gap:12px">
+        <div class="node n-amber">🇩🇪 Streamed German</div>
+        <div class="node n-amber">🇬🇧 Streamed English</div>
+        <div class="node n-amber">📎 Citations</div>
+      </div>
+    </div>
+
+    <div class="lane-connector">⬇ rendered</div>
+
+    <div class="lane lane-ui">
+      <div class="lane-label"><div class="dot"></div>🖥️ Streamlit UI</div>
+      <div class="node-row" style="justify-content:center;gap:14px">
+        <div class="node n-orange">Chat Interface</div>
+        <div class="arrow">→</div>
+        <div class="node n-orange">👤 User sees answer</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#2563eb"></div>Input Layer</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#16a34a"></div>Indexing</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#7c3aed"></div>Query</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ea580c"></div>UI</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6;border-radius:2px"></div>Decision node</div>
+  </div>
+</div>
+
+
+<!-- ── INDEXING FLOW ── -->
+<div class="panel" id="tab-index">
+  <div class="step-diagram">
+    <p class="step-title">Indexing Pipeline — Step by Step</p>
+    <div class="step-flow">
+
+      <div class="step-box">
+        <div class="step-icon">👤</div>
+        <div class="step-text"><strong>User uploads file(s)</strong><span>PDF, DOCX, XLSX, TXT, MD via Streamlit uploader</span></div>
+        <div class="step-badge badge-blue">INPUT</div>
+      </div>
+      <div class="step-arrow-down"></div>
+
+      <div class="step-box">
+        <div class="step-icon">⚡</div>
+        <div class="step-text"><strong>Click Index Documents</strong><span>Triggers _index_documents() — reads file bytes safely with getvalue()</span></div>
+        <div class="step-badge badge-orange">TRIGGER</div>
+      </div>
+      <div class="step-arrow-down"></div>
+
+      <div class="step-box">
+        <div class="step-icon">🔍</div>
+        <div class="step-text"><strong>Detect file extension</strong><span>Routes to the appropriate parser based on file type</span></div>
+        <div class="step-badge badge-purple">DISPATCH</div>
+      </div>
+
+      <div class="step-merge"></div>
+      <div class="step-branch">
+        <div class="branch-node"><strong>📄 PDF (text)</strong>pypdf extraction</div>
+        <div class="branch-node"><strong>📄 PDF (scan)</strong>pdf2image + pytesseract OCR</div>
+        <div class="branch-node"><strong>📝 DOCX</strong>paragraphs + tables</div>
+        <div class="branch-node"><strong>📊 XLSX</strong>pandas sheet-by-sheet</div>
+        <div class="branch-node"><strong>📃 TXT/MD</strong>plain Unicode read</div>
+      </div>
+      <div class="step-merge"></div>
+      <div class="step-arrow-down"></div>
+
+      <div class="step-box">
+        <div class="step-icon">✂️</div>
+        <div class="step-text"><strong>Text Chunker</strong><span>RecursiveCharacterTextSplitter · 1000 chars · 150 overlap</span></div>
+        <div class="step-badge badge-teal">CHUNK</div>
+      </div>
+      <div class="step-arrow-down"></div>
+
+      <div class="step-box">
+        <div class="step-icon">🔢</div>
+        <div class="step-text"><strong>Generate embeddings</strong><span>OpenAI text-embedding-3-small  or  HuggingFace multilingual (free)</span></div>
+        <div class="step-badge badge-teal">EMBED</div>
+      </div>
+      <div class="step-arrow-down"></div>
+
+      <div class="step-box">
+        <div class="step-icon">🗄️</div>
+        <div class="step-text"><strong>Upsert into ChromaDB</strong><span>Persistent local vector store — auto-recovery on corruption</span></div>
+        <div class="step-badge badge-teal">STORE</div>
+      </div>
+      <div class="step-arrow-down"></div>
+
+      <div class="step-box" style="border-color:#86efac">
+        <div class="step-icon">✅</div>
+        <div class="step-text"><strong>Success confirmation</strong><span>Indexed N chunks from M file(s) — shown in sidebar</span></div>
+        <div class="step-badge badge-green">DONE</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ── QUERY FLOW ── -->
+<div class="panel" id="tab-query">
+  <div class="step-diagram">
+    <p class="step-title">Query Pipeline — Step by Step</p>
+    <div class="step-flow">
+
+      <div class="step-box">
+        <div class="step-icon">💬</div>
+        <div class="step-text"><strong>User types question</strong><span>German or English — both accepted naturally</span></div>
+        <div class="step-badge badge-blue">INPUT</div>
+      </div>
+      <div class="step-arrow-down"></div>
+
+      <div class="step-box">
+        <div class="step-icon">🔢</div>
+        <div class="step-text"><strong>Embed the question</strong><span>Same model used for indexing (OpenAI or HuggingFace)</span></div>
+        <div class="step-badge badge-teal">EMBED</div>
+      </div>
+      <div class="step-arrow-down"></div>
+
+      <div class="step-box">
+        <div class="step-icon">🗄️</div>
+        <div class="step-text"><strong>Similarity search</strong><span>ChromaDB cosine search — retrieves top-6 matching chunks</span></div>
+        <div class="step-badge badge-teal">RETRIEVE</div>
+      </div>
+      <div class="step-arrow-down"></div>
+
+      <div class="step-box">
+        <div class="step-icon">🛠️</div>
+        <div class="step-text"><strong>Build RAG prompt</strong><span>Context chunks + system instructions assembled via LangChain LCEL</span></div>
+        <div class="step-badge badge-purple">BUILD</div>
+      </div>
+      <div class="step-arrow-down"></div>
+
+      <div class="step-box">
+        <div class="step-icon">🤖</div>
+        <div class="step-text"><strong>LLM generates response</strong><span>GPT-4o or Gemini 2.5 / 2.0 / 1.5 — switchable mid-session</span></div>
+        <div class="step-badge badge-purple">LLM</div>
+      </div>
+      <div class="step-arrow-down"></div>
+
+      <div class="step-box">
+        <div class="step-icon">📡</div>
+        <div class="step-text"><strong>Stream tokens to UI</strong><span>Response appears character-by-character in real time</span></div>
+        <div class="step-badge badge-amber">STREAM</div>
+      </div>
+      <div class="step-arrow-down"></div>
+
+      <div class="step-box" style="border-color:#fde047">
+        <div class="step-icon">🇩🇪🇬🇧</div>
+        <div class="step-text"><strong>Bilingual answer</strong><span>Always both Deutsch + English — regardless of question language</span></div>
+        <div class="step-badge badge-amber">OUTPUT</div>
+      </div>
+      <div class="step-arrow-down"></div>
+
+      <div class="step-box" style="border-color:#86efac">
+        <div class="step-icon">📎</div>
+        <div class="step-text"><strong>Source citations</strong><span>Doc name + page number for every answer — expandable in sidebar</span></div>
+        <div class="step-badge badge-green">CITE</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ── ERROR RECOVERY ── -->
+<div class="panel" id="tab-recovery">
+  <div class="recovery-wrap">
+    <p class="step-title">ChromaDB Auto-Recovery Flow</p>
+
+    <!-- Start -->
+    <div class="recovery-start-box">
+      <div class="step-icon">📥</div>
+      <div class="step-text"><strong>add_documents() called</strong><span>After indexing — attempts ChromaDB upsert</span></div>
+      <div class="step-badge badge-blue">START</div>
+    </div>
+    <div style="max-width:500px;margin:0 auto">
+      <div class="step-arrow-down" style="margin-bottom:6px"></div>
+    </div>
+
+    <div class="recovery-start-box" style="border-color:#c4b5fd">
+      <div class="step-icon">🔄</div>
+      <div class="step-text"><strong>Try upsert</strong><span>Insert all chunks with metadata into the vector store</span></div>
+      <div class="step-badge badge-purple">ATTEMPT</div>
+    </div>
+
+    <!-- Two paths -->
+    <div class="recovery-paths">
+
+      <!-- Happy -->
+      <div class="rpath">
+        <div class="rpath-label rl-green">✅ Success</div>
+        <div class="rbox rb-green">Indexed successfully<small>N chunks stored in ChromaDB</small></div>
+      </div>
+
+      <!-- Error -->
+      <div class="rpath">
+        <div class="rpath-label rl-red">⚠️ Error detected</div>
+        <div class="rbox rb-red">readonly / locked<small>code 1032 or permission error</small></div>
+        <div class="mini-arrow ma-red"></div>
+        <div class="rbox rb-amber">Force-chmod files<small>onerror handler unlocks files</small></div>
+        <div class="mini-arrow ma-amber"></div>
+        <div class="rbox rb-amber">Delete chroma_db/<small>shutil.rmtree wipes corrupt store</small></div>
+        <div class="mini-arrow ma-amber"></div>
+        <div class="rbox rb-teal">Recreate ChromaDB<small>fresh persistent store</small></div>
+        <div class="mini-arrow ma-teal"></div>
+        <div class="rbox rb-teal">Retry upsert<small>re-insert all chunks</small></div>
+      </div>
+
+    </div>
+
+    <!-- Merged end -->
+    <div style="max-width:500px;margin:16px auto 0;border-top:1.5px dashed #cbd5e1;padding-top:16px">
+      <div class="recovery-end-box">
+        <div class="step-icon">✅</div>
+        <div class="step-text"><strong>Documents indexed</strong><span>Success — user sees confirmation in sidebar. No manual action needed.</span></div>
+        <div class="step-badge badge-green">DONE</div>
+      </div>
+    </div>
+
+    <div class="legend" style="margin-top:24px">
+      <div class="legend-item"><div class="legend-dot" style="background:#16a34a"></div>Happy path</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#dc2626"></div>Error detected</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ca8a04"></div>Recovery steps</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#0d9488"></div>Rebuild &amp; retry</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function showTab(name, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    el.classList.add('active');
+  }
+</script>
+</body>
+</html>

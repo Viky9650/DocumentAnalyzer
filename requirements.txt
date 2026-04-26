@@ -1,0 +1,38 @@
+# ── Core UI ──────────────────────────────────────────────────────────────────
+streamlit>=1.35.0
+
+# ── LLM providers ────────────────────────────────────────────────────────────
+openai>=1.30.0
+google-generativeai>=0.7.0
+
+# ── LangChain ecosystem ───────────────────────────────────────────────────────
+langchain>=0.2.0
+langchain-core>=0.2.0
+langchain-text-splitters>=0.2.0
+langchain-openai>=0.1.8
+langchain-google-genai>=1.0.6
+langchain-community>=0.2.0
+langchain-chroma>=0.1.1
+
+# ── Vector store ─────────────────────────────────────────────────────────────
+chromadb>=0.5.0
+
+# ── Local multilingual embeddings (used when no OpenAI key is set) ───────────
+# Supports German, English and 50+ languages — no API key required
+fastembed>=0.2.0
+
+# ── Document parsing ─────────────────────────────────────────────────────────
+pypdf>=4.2.0           # PDF text extraction
+python-docx>=1.1.0     # Word documents
+openpyxl>=3.1.2        # Excel files
+pandas>=2.2.0          # Excel sheet processing
+
+# ── OCR for scanned PDFs (optional) ──────────────────────────────────────────
+# Uncomment these lines AND run: brew install tesseract poppler (macOS)
+#                            OR: sudo apt install tesseract-ocr poppler-utils (Linux)
+pytesseract>=0.3.10
+pdf2image>=1.17.0
+
+# ── Utilities ────────────────────────────────────────────────────────────────
+python-dotenv>=1.0.0   # Load .env API keys
+tiktoken>=0.7.0        # Token counting for OpenAI models

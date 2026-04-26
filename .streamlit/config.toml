@@ -1,0 +1,10 @@
+[server]
+# Disable file watcher entirely — eliminates all torchvision/transformers warnings
+fileWatcherType = "none"
+
+[browser]
+gatherUsageStats = false
+
+[logger]
+# Suppress noisy third-party library logs
+level = "error"
